@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b0d17">
+<title>BoostHub - SMM Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --bg:#0b0d17;--card:#141828;--card2:#1b2036;--line:#262c47;
+  --txt:#eef0ff;--mut:#8c93b8;
+  --a:#7c5cff;--b:#00d4ff;--c:#ff3d9a;
+  --ok:#22e58b;--warn:#ffb020;--err:#ff4d6a;
+  --grad:linear-gradient(135deg,#7c5cff,#00d4ff);
+  --grad2:linear-gradient(135deg,#ff3d9a,#7c5cff);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#05060d;color:var(--txt);font-family:'Poppins',sans-serif;font-size:14px}
+body{min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:14px;color:var(--txt)}
+a{color:inherit;text-decoration:none}
+#shell{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 60px rgba(124,92,255,.15)}
+
+/* ---------- Auth ---------- */
+#auth{min-height:100vh;padding:34px 22px 40px;display:none;
+  background:radial-gradient(500px 300px at 85% -5%,rgba(124,92,255,.35),transparent),radial-gradient(400px 300px at 0% 100%,rgba(0,212,255,.2),transparent),var(--bg)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.logo i{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-size:17px;color:#fff}
+.logo span b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#auth h1{font-size:26px;margin:34px 0 6px;line-height:1.25}
+#auth p.sub{color:var(--mut);margin-bottom:22px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:18px}
+.seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;color:var(--mut);font-weight:600;cursor:pointer}
+.seg button.on{background:var(--grad);color:#fff}
+
+/* ---------- Inputs ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:500}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;transition:.2s}
+.inp:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(124,92,255,.2)}
+select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238c93b8' stroke-width='2'><path d='M1 1l5 5 5-5'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select.inp option{background:#141828}
+textarea.inp{resize:none;min-height:90px}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;font-weight:600;cursor:pointer;color:#fff;background:var(--grad);transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.98)}
+.btn.alt{background:var(--grad2)}
+.btn.ghost{background:var(--card2);border:1px solid var(--line)}
+.btn.ok{background:linear-gradient(135deg,#17c46f,#22e58b);color:#04210f}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{width:auto;padding:9px 14px;font-size:12px;border-radius:10px}
+
+/* ---------- App shell ---------- */
+#app{display:none;padding-bottom:84px}
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(11,13,23,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .logo{font-size:17px}
+header.top .logo i{width:32px;height:32px;font-size:14px;border-radius:10px}
+.hr{display:flex;align-items:center;gap:10px}
+.wallet{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:30px;font-weight:600;font-size:13px;cursor:pointer}
+.wallet i{color:var(--ok)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--grad2);display:grid;place-items:center;border:0;cursor:pointer;color:#fff}
+.tab{display:none;padding:16px;animation:fade .25s}
+.tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+nav.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:40;display:flex;background:rgba(16,19,34,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.bottom button{flex:1;background:none;border:0;color:var(--mut);padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;cursor:pointer;border-radius:12px;transition:.2s}
+nav.bottom button i{font-size:18px}
+nav.bottom button.on{color:#fff}
+nav.bottom button.on i{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav.bottom button.mid i{width:42px;height:42px;margin-top:-22px;border-radius:50%;background:var(--grad);color:#fff!important;-webkit-text-fill-color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(124,92,255,.5);border:4px solid var(--bg)}
+
+/* ---------- Cards & misc ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 i{color:var(--b)}
+.hero{background:var(--grad);border-radius:20px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.15)}
+.hero small{opacity:.85}
+.hero h2{font-size:30px;margin:2px 0 14px}
+.hero .row{display:flex;gap:10px;position:relative;z-index:1}
+.hero .row button{flex:1;border:0;border-radius:12px;padding:11px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.95);color:#2a1f6b}
+.hero .row button.g{background:rgba(0,0,0,.25);color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px;color:#fff}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:11px;color:var(--mut)}
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;font-weight:600}
+.sec-title a{font-size:12px;color:var(--b);cursor:pointer}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+.empty i{font-size:30px;margin-bottom:8px;display:block;opacity:.6}
+.ord{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px}
+.ord .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.ord .t b{font-size:13px}
+.ord .lnk{font-size:11.5px;color:var(--b);word-break:break-all;margin-bottom:8px}
+.ord .m{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}
+.ord .m b{color:var(--txt)}
+.badge{font-size:10.5px;padding:3px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
+.b-Completed,.b-Approved{background:rgba(34,229,139,.15);color:var(--ok)}
+.b-InProgress,.b-Open{background:rgba(0,212,255,.15);color:var(--b)}
+.b-Pending{background:rgba(255,176,32,.15);color:var(--warn)}
+.b-Failed,.b-Rejected{background:rgba(255,77,106,.15);color:var(--err)}
+
+/* platform chips */
+.plats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.plat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 4px;text-align:center;cursor:pointer;color:var(--mut);transition:.2s}
+.plat i{display:block;font-size:22px;margin-bottom:4px}
+.plat span{font-size:12px;font-weight:600}
+.plat.on{color:#fff;border-color:var(--a);background:rgba(124,92,255,.15)}
+.info{background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:11px 12px;font-size:12px;color:var(--mut);margin-bottom:14px;line-height:1.6}
+.info b{color:var(--txt)}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:14px;padding:14px;margin-bottom:14px}
+.total b{font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* funds */
+.methods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.method{background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:10px 2px;text-align:center;font-size:11px;cursor:pointer;color:var(--mut)}
+.method i{display:block;font-size:18px;margin-bottom:4px}
+.method.on{border-color:var(--ok);color:#fff;background:rgba(34,229,139,.1)}
+.qr{background:#fff;border-radius:16px;padding:12px;width:190px;margin:0 auto 12px}
+.qr svg{display:block;width:100%;height:auto}
+.upi{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.upi b{font-size:13px;word-break:break-all}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--card2);border:1px solid var(--line);padding:6px 13px;border-radius:20px;font-size:12px;cursor:pointer}
+.note{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.6}
+.note.w{color:var(--warn)}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.tx:last-child{border:0}
+.tx small{display:block;color:var(--mut);font-size:11px}
+.tx .plus{color:var(--ok);font-weight:600}
+.tx .minus{color:var(--warn);font-weight:600}
+
+/* refer */
+.ref-hero{background:var(--grad2);border-radius:20px;padding:20px;margin-bottom:14px;text-align:center;position:relative;overflow:hidden}
+.ref-hero .pct{font-size:44px;font-weight:700;line-height:1}
+.ref-hero p{opacity:.95;font-size:12.5px;margin-top:6px}
+.codebox{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border:1.5px dashed var(--a);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.codebox b{font-size:19px;letter-spacing:2px}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;font-size:12.5px;color:var(--mut)}
+.step i{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(124,92,255,.2);display:grid;place-items:center;color:var(--a);font-size:13px}
+.step b{color:var(--txt);display:block}
+
+/* support */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.contact a{border-radius:16px;padding:16px 10px;text-align:center;font-weight:600;color:#fff;display:block}
+.contact a i{font-size:26px;display:block;margin-bottom:6px}
+.contact .wa{background:linear-gradient(135deg,#128c7e,#25d366)}
+.contact .tg{background:linear-gradient(135deg,#1c8ad6,#2aabee)}
+details{background:var(--card2);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 14px}
+details summary{padding:13px 0;cursor:pointer;font-weight:500;font-size:13px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary:after{content:"+";color:var(--b);font-size:18px;line-height:1}
+details[open] summary:after{content:"-"}
+details p{padding:0 0 13px;color:var(--mut);font-size:12.5px;line-height:1.65}
+
+.b-Success,.b-Approved{background:rgba(34,229,139,.15);color:var(--ok)}
+.b-UnderReview{background:rgba(0,212,255,.15);color:var(--b)}
+.b-Failed,.b-NotReceived,.b-Rejected,.b-Cancelled{background:rgba(255,77,106,.15);color:var(--err)}
+.hist{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hist:last-child{border:0}
+.hist small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.hist .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+/* toast / modal */
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(92%,440px);z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;background:#1c2140;border:1px solid var(--line);border-left:4px solid var(--b);padding:12px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:in .3s;font-size:13px}
+.toast.success{border-left-color:var(--ok)}.toast.success i{color:var(--ok)}
+.toast.error{border-left-color:var(--err)}.toast.error i{color:var(--err)}
+.toast.warn{border-left-color:var(--warn)}.toast.warn i{color:var(--warn)}
+.toast.info i{color:var(--b)}
+@keyframes in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:480px;background:var(--card);border-radius:22px 22px 0 0;padding:22px 18px 28px;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet .who{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sheet .who .avatar{width:48px;height:48px;font-size:18px}
+.sheet small{color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+
+<div id="shell">
+
+<!-- ================= AUTH ================= -->
+<section id="auth">
+  <div class="logo"><i class="fa-solid fa-bolt"></i><span>Boost<b>Hub</b></span></div>
+  <h1>Apna social media<br>grow karo <b style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">fast</b> 🚀</h1>
+  <p class="sub">Instagram, YouTube &amp; Facebook services - sasti rates, instant start.</p>
+
+  <div class="seg">
+    <button id="segIn" class="on" onclick="authMode('in')">Sign In</button>
+    <button id="segUp" onclick="authMode('up')">Sign Up</button>
+  </div>
+
+  <form id="formIn" onsubmit="return doLogin(event)">
+    <div class="field"><label>Email</label><input class="inp" type="email" id="liEmail" placeholder="you@example.com" autocomplete="email"></div>
+    <div class="field"><label>Password</label><input class="inp" type="password" id="liPass" placeholder="Password" autocomplete="current-password"></div>
+    <button class="btn" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+    <a onclick="authMode('fg')" style="display:block;text-align:center;margin-top:16px;color:var(--b);font-size:13px;cursor:pointer">Password bhool gaye?</a>
+  </form>
+
+  <form id="formFg" style="display:none" onsubmit="return doForgot(event)">
+    <p style="color:var(--mut);font-size:13px;margin-bottom:14px">Apna registered email daalo. Hum aapki request WhatsApp par support ko bhejenge, aur wo aapko ek temporary password denge.</p>
+    <div class="field"><label>Registered Email</label><input class="inp" type="email" id="fgEmail" placeholder="you@example.com" autocomplete="email"></div>
+    <button class="btn" type="submit"><i class="fa-brands fa-whatsapp"></i> Reset Request Bhejo</button>
+    <a id="fgWa" class="btn ok" style="display:none;margin-top:12px" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp kholo agar nahi khula</a>
+    <a onclick="authMode('in')" style="display:block;text-align:center;margin-top:16px;color:var(--b);font-size:13px;cursor:pointer">&larr; Sign In par wapas</a>
+  </form>
+
+  <form id="formUp" style="display:none" onsubmit="return doSignup(event)">
+    <div class="field"><label>Full Name</label><input class="inp" id="suName" placeholder="Aapka naam" autocomplete="name"></div>
+    <div class="field"><label>Email</label><input class="inp" type="email" id="suEmail" placeholder="you@example.com" autocomplete="email"></div>
+    <div class="field"><label>Password (min 6 characters)</label><input class="inp" type="password" id="suPass" placeholder="Password" autocomplete="new-password"></div>
+    <div class="field"><label>Referral Code (optional)</label><input class="inp" id="suRef" placeholder="Jaise SMMAB12CD" style="text-transform:uppercase"></div>
+    <button class="btn alt" type="submit"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <header class="top">
+    <div class="logo"><i class="fa-solid fa-bolt"></i><span>Boost<b>Hub</b></span></div>
+    <div class="hr">
+      <div class="wallet" onclick="go('funds')"><i class="fa-solid fa-wallet"></i><span id="hdrBal">₹0.00</span></div>
+      <button class="avatar" onclick="openProfile()" aria-label="Profile"><i class="fa-solid fa-user"></i></button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main class="tab on" id="tab-home"></main>
+
+  <!-- NEW ORDER -->
+  <main class="tab" id="tab-order">
+    <div class="plats" id="plats"></div>
+    <div class="card">
+      <h3><i class="fa-solid fa-cart-plus"></i> Naya Order</h3>
+      <div class="field"><label>Service</label><select class="inp" id="svc"></select></div>
+      <div class="info" id="svcInfo"></div>
+      <div class="field"><label>Link / Username</label><input class="inp" id="olink" placeholder="https://instagram.com/p/xxxx ya @username" inputmode="url" autocapitalize="off"></div>
+      <div class="field"><label>Quantity</label><input class="inp" id="oqty" type="number" inputmode="numeric" placeholder="Quantity daalo"></div>
+      <div class="total"><span style="color:var(--mut)">Total Charge</span><b id="otot">₹0.00</b></div>
+      <button class="btn" onclick="placeOrder()"><i class="fa-solid fa-paper-plane"></i> Order Place Karo</button>
+    </div>
+  </main>
+
+  <!-- ADD FUNDS -->
+  <main class="tab" id="tab-funds">
+    <div class="card">
+      <h3><i class="fa-solid fa-indian-rupee-sign"></i> Funds Add Karo</h3>
+      <div class="field"><label>Amount (minimum ₹20)</label>
+        <input class="inp" id="famt" type="number" inputmode="decimal" placeholder="₹ Amount">
+        <div class="chips"><span class="chip" onclick="setAmt(20)">₹20</span><span class="chip" onclick="setAmt(50)">₹50</span><span class="chip" onclick="setAmt(100)">₹100</span><span class="chip" onclick="setAmt(500)">₹500</span><span class="chip" onclick="setAmt(1000)">₹1000</span></div>
+      </div>
+      <button class="btn ok" id="payBtn" onclick="startPay()"><i class="fa-solid fa-qrcode"></i> UPI se Pay Karo</button>
+      <div id="payBox" style="display:none;margin-top:16px"></div>
+      <p class="note">Payment hote hi balance apne aap add ho jayega - UTR daalne ki zarurat nahi.</p>
+    </div>
+    <div class="sec-title"><span>Payment History</span></div>
+    <div class="card" id="txList"></div>
+  </main>
+
+  <!-- REFER -->
+  <main class="tab" id="tab-refer"></main>
+
+  <!-- SUPPORT -->
+  <main class="tab" id="tab-support">
+    <div class="contact">
+      <a class="wa" id="waLink" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i>WhatsApp Support</a>
+      <a class="tg" id="tgLink" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i>Telegram Support</a>
+    </div>
+    <div class="card">
+      <h3><i class="fa-solid fa-ticket"></i> Support Ticket</h3>
+      <div class="field"><label>Subject</label>
+        <select class="inp" id="tsub"><option>Order Issue</option><option>Payment Issue</option><option>Referral Issue</option><option>Other</option></select></div>
+      <div class="field"><label>Message</label><textarea class="inp" id="tmsg" placeholder="Apni problem likho..."></textarea></div>
+      <button class="btn" onclick="submitTicket()"><i class="fa-solid fa-paper-plane"></i> Ticket Submit Karo</button>
+    </div>
+    <div class="sec-title"><span>Aapke Tickets</span></div>
+    <div id="tickets"></div>
+    <div class="sec-title" style="margin-top:18px"><span>FAQ</span></div>
+    <details><summary>Order kitni der me start hota hai?</summary><p>Zyadatar orders 0-60 minute me start ho jate hain. Badi quantity me thoda zyada time lag sakta hai.</p></details>
+    <details><summary>Kya refill/guarantee milti hai?</summary><p>Followers aur subscribers par drop hone par refill policy lagu hoti hai. Details ke liye support se contact karo.</p></details>
+    <details><summary>Minimum deposit kitna hai?</summary><p>Add Funds me minimum ₹20 add kar sakte ho.</p></details>
+    <details><summary>Referral commission kaise milta hai?</summary><p>Aapke referral code se judne wale har user ke har deposit par aapko lifetime 15% commission milta hai.</p></details>
+    <details><summary>Minimum withdrawal kitna hai?</summary><p>Referral balance me se minimum ₹100 withdraw kar sakte ho (UPI ya bank me).</p></details>
+    <details><summary>Link galat daal diya to?</summary><p>Order start hone se pehle support ko ticket ya WhatsApp par batao. Public link/username hi use karo, account private nahi hona chahiye.</p></details>
+  </main>
+
+  <nav class="bottom">
+    <button data-t="home" class="on" onclick="go('home')"><i class="fa-solid fa-house"></i>Home</button>
+    <button data-t="order" onclick="go('order')"><i class="fa-solid fa-cart-shopping"></i>Order</button>
+    <button data-t="funds" class="mid" onclick="go('funds')"><i class="fa-solid fa-plus"></i>Add Funds</button>
+    <button data-t="refer" onclick="go('refer')"><i class="fa-solid fa-gift"></i>Refer</button>
+    <button data-t="support" onclick="go('support')"><i class="fa-solid fa-headset"></i>Support</button>
+  </nav>
+</div>
+
+<!-- profile modal -->
+<div class="modal" id="profile" onclick="if(event.target===this)closeProfile()">
+  <div class="sheet">
+    <div class="who"><div class="avatar"><i class="fa-solid fa-user"></i></div>
+      <div><b id="pName"></b><br><small id="pMail"></small></div></div>
+    <details style="margin-bottom:10px"><summary><i class="fa-solid fa-key"></i> Password Badlo</summary>
+      <div style="padding-top:10px">
+        <div class="field"><input class="inp" type="password" id="cpOld" placeholder="Purana / temporary password" autocomplete="current-password"></div>
+        <div class="field"><input class="inp" type="password" id="cpNew" placeholder="Naya password (min 6)" autocomplete="new-password"></div>
+        <button class="btn ok" onclick="changePass()"><i class="fa-solid fa-check"></i> Save Karo</button>
+      </div></details>
+    <button class="btn ghost" style="margin-bottom:10px" onclick="closeProfile();go('refer')"><i class="fa-solid fa-gift"></i> Refer &amp; Earn</button>
+    <button class="btn alt" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </div>
+</div>
+</div>
+
+<!-- payment proof modal -->
+<div class="modal" id="claim" onclick="if(event.target===this)closeClaim()">
+  <div class="sheet">
+    <h3 style="margin-bottom:4px">Payment Proof Bhejo</h3>
+    <p class="note" id="claimInfo" style="margin:0 0 14px"></p>
+    <div class="field"><label>UTR / Transaction ID (12 digit)</label><input class="inp" id="cutr" inputmode="numeric" maxlength="12" placeholder="12 digit UTR"></div>
+    <div class="field"><label>Payment Screenshot</label><input class="inp" id="cshot" type="file" accept="image/*" onchange="pickShot(this)"></div>
+    <img id="cprev" alt="preview" style="display:none;max-width:100%;max-height:200px;border-radius:12px;margin-bottom:12px">
+    <button class="btn ok" onclick="submitClaim()"><i class="fa-solid fa-paper-plane"></i> Submit Karo</button>
+  </div>
+</div>
+<script>
+/* =====================================================
+   CONFIG - yahan apni details badlo
+===================================================== */
+const CFG = {
+  brand: 'BoostHub',
+  commission: 0.15,          // 15% lifetime
+  minDeposit: 20,            // ₹20
+  minWithdraw: 100,          // ₹100
+  famKey: 'fam_268bd2ee18eaff01f42d96507b7f7128734c24e5', // FamGateway API key
+  upi: 'yourname@upi',
+  whatsapp: '919999999999',  // <-- country code ke saath number (bina +)
+  telegram: 'yourtelegram'   // <-- telegram username (bina @)
+};
+
+/* Rates = ₹ per 1000 */
+const SERVICES = {
+  instagram: { name:'Instagram', icon:'fa-brands fa-instagram', items:[
+    {id:'ig1',name:'Followers',rate:180,min:100,max:50000,desc:'Real-looking followers, 0-2 hrs start'},
+    {id:'ig2',name:'Likes',rate:45,min:50,max:100000,desc:'Post/Reel likes, instant start'},
+    {id:'ig3',name:'Reels / Video Views',rate:12,min:100,max:1000000,desc:'Fast views for Reels & videos'},
+    {id:'ig4',name:'Story Views',rate:25,min:100,max:50000,desc:'Sabhi stories par views'},
+    {id:'ig5',name:'Positive Comments',rate:350,min:10,max:1000,desc:'Custom/random positive comments'},
+    {id:'ig6',name:'Negative Comments',rate:350,min:10,max:1000,desc:'Random negative comments'},
+    {id:'ig7',name:'Shares',rate:40,min:100,max:100000,desc:'Post/Reel shares'},
+    {id:'ig8',name:'Post Saves',rate:30,min:100,max:100000,desc:'Saves for better reach'}
+  ]},
+  youtube: { name:'YouTube', icon:'fa-brands fa-youtube', items:[
+    {id:'yt1',name:'Subscribers',rate:900,min:50,max:10000,desc:'Channel subscribers, slow & safe'},
+    {id:'yt2',name:'Video Views',rate:120,min:500,max:1000000,desc:'High retention views'},
+    {id:'yt3',name:'Shorts Views',rate:80,min:500,max:1000000,desc:'Views for YouTube Shorts'},
+    {id:'yt4',name:'Likes',rate:150,min:50,max:50000,desc:'Video likes'},
+    {id:'yt5',name:'Positive Comments',rate:450,min:10,max:1000,desc:'Positive comments on video'},
+    {id:'yt6',name:'Negative Comments',rate:450,min:10,max:1000,desc:'Negative comments on video'},
+    {id:'yt7',name:'Shares',rate:200,min:100,max:50000,desc:'Video shares'},
+    {id:'yt8',name:'Watch Time (hours)',rate:2500,min:100,max:4000,desc:'Quantity hours me - monetization ke liye'}
+  ]},
+  facebook: { name:'Facebook', icon:'fa-brands fa-facebook', items:[
+    {id:'fb1',name:'Page Likes',rate:160,min:100,max:50000,desc:'Facebook page likes'},
+    {id:'fb2',name:'Profile / Page Followers',rate:140,min:100,max:50000,desc:'Followers for profile or page'},
+    {id:'fb3',name:'Post Likes',rate:50,min:50,max:100000,desc:'Post likes & reactions'},
+    {id:'fb4',name:'Video Views',rate:20,min:500,max:1000000,desc:'Video / Reel views'},
+    {id:'fb5',name:'Positive Comments',rate:380,min:10,max:1000,desc:'Positive comments on post'},
+    {id:'fb6',name:'Negative Comments',rate:380,min:10,max:1000,desc:'Negative comments on post'},
+    {id:'fb7',name:'Shares',rate:60,min:100,max:50000,desc:'Post shares'},
+    {id:'fb8',name:'Post Saves',rate:45,min:100,max:50000,desc:'Post saves'}
+  ]}
+};
+
+/* =====================================================
+   Helpers + localStorage "database" (demo only)
+===================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => '₹' + (+n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2 = n => Math.round(n*100)/100;
+const dstr = ts => new Date(ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const hash = s => { let h=5381; for(const c of s) h=((h<<5)+h+c.charCodeAt(0))>>>0; return 'h'+h; }; // demo only!
+
+function db(){ try{return JSON.parse(localStorage.getItem('bh_users')||'[]')}catch(e){return []} }
+function saveDb(u){ try{localStorage.setItem('bh_users',JSON.stringify(u))}catch(e){} }
+function sess(){ try{return localStorage.getItem('bh_session')}catch(e){return null} }
+function me(){ const e=sess(); return db().find(u=>u.email===e); }
+function mutate(fn){
+  const users=db(); const u=users.find(x=>x.email===sess());
+  const out=fn(u,users); saveDb(users); return out;
+}
+
+function toast(msg,type='info'){
+  const ic={success:'fa-circle-check',error:'fa-circle-xmark',warn:'fa-triangle-exclamation',info:'fa-circle-info'}[type];
+  const el=document.createElement('div'); el.className='toast '+type;
+  el.innerHTML=`<i class="fa-solid ${ic}"></i><span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(()=>{el.style.transition='.3s';el.style.opacity=0;setTimeout(()=>el.remove(),300)},2800);
+}
+function copyTxt(t,msg){
+  const done=()=>toast(msg||'Copy ho gaya','success');
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done).catch(fb)}else fb();
+  function fb(){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('Copy nahi hua','error')}a.remove()}
+}
+function genCode(users){
+  const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c;
+  do{ c='SMM'+Array.from({length:6},()=>ch[Math.floor(Math.random()*ch.length)]).join(''); }while(users.some(u=>u.code===c));
+  return c;
+}
+function statusOf(o){ if(o.status) return o.status; const m=(Date.now()-o.ts)/60000; return m<1?'Pending':(m<3?'In Progress':'Completed'); }
+
+/* =====================================================
+   AUTH
+===================================================== */
+function authMode(m){
+  $('#formIn').style.display = m==='in'?'block':'none';
+  $('#formUp').style.display = m==='up'?'block':'none';
+  $('#formFg').style.display = m==='fg'?'block':'none';
+  $('#fgWa').style.display = 'none';
+  $('#segIn').classList.toggle('on',m==='in'||m==='fg');
+  $('#segUp').classList.toggle('on',m==='up');
+}
+function doSignup(e){
+  e.preventDefault();
+  const name=$('#suName').value.trim(), email=$('#suEmail').value.trim().toLowerCase(),
+        pass=$('#suPass').value, ref=$('#suRef').value.trim().toUpperCase();
+  if(name.length<2) return toast('Naam sahi daalo','error'),false;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Sahi email daalo','error'),false;
+  if(pass.length<6) return toast('Password kam se kam 6 character ka ho','error'),false;
+  const users=db();
+  if(users.some(u=>u.email===email)) return toast('Ye email pehle se registered hai','warn'),false;
+  let referrer=null;
+  if(ref){ referrer=users.find(u=>u.code===ref); if(!referrer) return toast('Referral code galat hai','error'),false; }
+  const user={name,email,pass:hash(pass),code:genCode(users),referredBy:referrer?referrer.code:null,
+    balance:0,orders:[],tx:[],tickets:[],withdrawals:[],referrals:[],refBalance:0,refEarned:0,created:Date.now()};
+  if(referrer) referrer.referrals.push({name,email,ts:Date.now(),earned:0});
+  users.push(user); saveDb(users);
+  localStorage.setItem('bh_session',email);
+  toast('Account ban gaya! Welcome '+name,'success');
+  enterApp(); return false;
+}
+function doForgot(e){
+  e.preventDefault();
+  const email=$('#fgEmail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Sahi email daalo','error'),false;
+  const users=db(), u=users.find(x=>x.email===email);
+  if(!u) return toast('Is email se koi account nahi mila','error'),false;
+  u.resetReq=Date.now(); saveDb(users);
+  const url='https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent('Hi, mera password reset karna hai.\nNaam: '+u.name+'\nEmail: '+u.email);
+  $('#fgWa').href=url; $('#fgWa').style.display='flex';
+  window.open(url,'_blank');
+  toast('Request save ho gayi. WhatsApp par message bhej do','success');
+  return false;
+}
+function changePass(){
+  const o=$('#cpOld').value, n=$('#cpNew').value, u=me();
+  if(u.pass!==hash(o)) return toast('Purana password galat hai','error');
+  if(n.length<6) return toast('Naya password kam se kam 6 character ka ho','error');
+  if(n===o) return toast('Naya password alag rakho','warn');
+  mutate(x=>{ x.pass=hash(n); delete x.mustChange; });
+  $('#cpOld').value=''; $('#cpNew').value='';
+  closeProfile(); toast('Password badal gaya','success');
+}
+function doLogin(e){
+  e.preventDefault();
+  const email=$('#liEmail').value.trim().toLowerCase(), pass=$('#liPass').value;
+  const u=db().find(x=>x.email===email&&x.pass===hash(pass));
+  if(!u) return toast('Email ya password galat hai','error'),false;
+  localStorage.setItem('bh_session',email);
+  toast('Login successful','success'); enterApp();
+  if(u.mustChange) setTimeout(()=>{ openProfile(); const d=$('#profile details'); if(d) d.open=true; toast('Ye temporary password hai - abhi naya password set karo','warn'); },500);
+  return false;
+}
+function logout(){
+  localStorage.removeItem('bh_session'); closeProfile();
+  $('#app').style.display='none'; $('#auth').style.display='block'; authMode('in');
+  toast('Logout ho gaye','info');
+}
+function openProfile(){const u=me();$('#pName').textContent=u.name;$('#pMail').textContent=u.email;$('#profile').classList.add('on')}
+function closeProfile(){$('#profile').classList.remove('on')}
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+let curTab='home';
+function go(t){
+  curTab=t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));
+  document.querySelectorAll('nav.bottom button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ({home:renderHome,order:()=>{},funds:renderFunds,refer:renderRefer,support:renderSupport})[t]();
+  window.scrollTo({top:0});
+}
+function refreshHeader(){ const u=me(); if(u) $('#hdrBal').textContent=fmt(u.balance); }
+
+function enterApp(){
+  setTimeout(()=>checkPending(false),500);
+  $('#auth').style.display='none'; $('#app').style.display='block';
+  refreshHeader(); go('home');
+}
+
+/* =====================================================
+   HOME
+===================================================== */
+let showAllOrders=false;
+function orderCard(o){
+  const s=statusOf(o);
+  return `<div class="ord"><div class="t"><b>${esc(o.service)}</b><span class="badge b-${s.replace(' ','')}">${s}</span></div>
+    <div class="lnk">${esc(o.link)}</div>
+    <div class="m"><span>#${esc(o.id)}</span><span>Qty: <b>${o.qty.toLocaleString('en-IN')}</b></span><span>Charge: <b>${fmt(o.charge)}</b></span></div></div>`;
+}
+function renderHome(){
+  const u=me(); if(!u) return;
+  const list=showAllOrders?u.orders:u.orders.slice(0,5);
+  $('#tab-home').innerHTML=`
+    <div class="hero"><small>Namaste, ${esc(u.name.split(' ')[0])} 👋</small>
+      <h2>${fmt(u.balance)}</h2>
+      <div class="row"><button onclick="go('order')"><i class="fa-solid fa-cart-plus"></i> Place Order</button>
+      <button class="g" onclick="go('funds')"><i class="fa-solid fa-plus"></i> Add Funds</button></div></div>
+    <div class="stats">
+      <div class="stat"><i style="background:var(--grad)" class="fa-solid fa-wallet"></i><b>${fmt(u.balance)}</b><span>Current Balance</span></div>
+      <div class="stat"><i style="background:var(--grad2)" class="fa-solid fa-box"></i><b>${u.orders.length}</b><span>Total Orders</span></div>
+      <div class="stat" style="grid-column:span 2"><i style="background:linear-gradient(135deg,#17c46f,#22e58b)" class="fa-solid fa-gift"></i><b>${fmt(u.refEarned)}</b><span>Total Referral Earnings</span></div>
+    </div>
+    <div class="sec-title"><span>Recent Orders</span>${u.orders.length>5?`<a onclick="showAllOrders=!showAllOrders;renderHome()">${showAllOrders?'Kam dikhao':'Sab dekho'}</a>`:''}</div>
+    ${list.length?list.map(orderCard).join(''):`<div class="card empty"><i class="fa-solid fa-inbox"></i>Abhi koi order nahi.<br>Pehla order place karo!</div>`}`;
+}
+
+/* =====================================================
+   NEW ORDER
+===================================================== */
+let curPlat='instagram';
+function initOrder(){
+  $('#plats').innerHTML=Object.entries(SERVICES).map(([k,p])=>
+    `<div class="plat ${k===curPlat?'on':''}" data-p="${k}"><i class="${p.icon}"></i><span>${p.name}</span></div>`).join('');
+  document.querySelectorAll('.plat').forEach(el=>el.onclick=()=>{curPlat=el.dataset.p;
+    document.querySelectorAll('.plat').forEach(x=>x.classList.toggle('on',x===el)); fillServices();});
+  $('#svc').onchange=updateInfo;
+  $('#oqty').oninput=calc;
+  fillServices();
+}
+function fillServices(){
+  $('#svc').innerHTML=SERVICES[curPlat].items.map(s=>`<option value="${s.id}">${s.name} - ₹${s.rate}/1K</option>`).join('');
+  updateInfo();
+}
+function curSvc(){ return SERVICES[curPlat].items.find(s=>s.id===$('#svc').value); }
+function updateInfo(){
+  const s=curSvc();
+  $('#svcInfo').innerHTML=`<b>${esc(s.name)}</b> - ${esc(s.desc)}<br>Rate: <b>₹${s.rate} / 1000</b> &nbsp;|&nbsp; Min: <b>${s.min.toLocaleString('en-IN')}</b> &nbsp;|&nbsp; Max: <b>${s.max.toLocaleString('en-IN')}</b>`;
+  $('#oqty').placeholder=`${s.min} - ${s.max}`;
+  calc();
+}
+function calc(){
+  const s=curSvc(), q=parseInt($('#oqty').value)||0;
+  $('#otot').textContent=fmt(r2(q*s.rate/1000));
+}
+function placeOrder(){
+  const s=curSvc(), link=$('#olink').value.trim(), qty=parseInt($('#oqty').value);
+  if(!(/^https?:\/\/\S+\.\S+/i.test(link)||/^@[\w.]{2,}$/.test(link))) return toast('Sahi link ya @username daalo','error');
+  if(!qty||qty<s.min||qty>s.max) return toast(`Quantity ${s.min} se ${s.max} ke beech ho`,'error');
+  const charge=r2(qty*s.rate/1000), u=me();
+  if(u.balance<charge){ toast('Balance kam hai - pehle funds add karo','warn'); return go('funds'); }
+  mutate(x=>{
+    x.balance=r2(x.balance-charge);
+    x.orders.unshift({id:String(Date.now()).slice(-7),service:SERVICES[curPlat].name+' '+s.name,link,qty,charge,ts:Date.now()});
+  });
+  $('#olink').value='';$('#oqty').value='';calc();refreshHeader();
+  toast('Order place ho gaya! '+fmt(charge)+' kate','success');
+  go('home');
+}
+
+/* =====================================================
+   ADD FUNDS
+===================================================== */
+const FG='https://famgateway.in';
+let tmT=null,payBusy=false,chkBusy=false,curPayId=null,paySuccessShown=false;
+function showPaySuccess(amt,utr){
+  stopPay(); curPayId=null; paySuccessShown=true;
+  const b=$('#payBox'); b.style.display='block';
+  b.innerHTML=`<div style="text-align:center;padding:8px 0 4px">
+    <div style="width:80px;height:80px;margin:0 auto 12px;border-radius:50%;background:rgba(34,229,139,.15);display:grid;place-items:center;font-size:40px;color:var(--ok)"><i class="fa-solid fa-circle-check"></i></div>
+    <div style="font-size:20px;font-weight:700;color:var(--ok)">Payment Success</div>
+    <div style="font-size:28px;font-weight:700;margin:6px 0">${fmt(amt)}</div>
+    <div class="note" style="margin:0">Wallet me add ho gaye${utr&&utr!=='-'?' • UTR: '+esc(utr):''}</div>
+    <button class="btn" style="margin-top:14px" onclick="closePaySuccess()">Done</button></div>`;
+  setTimeout(closePaySuccess,12000);
+}
+function closePaySuccess(){ if(!paySuccessShown) return; paySuccessShown=false; const b=$('#payBox'); b.style.display='none'; b.innerHTML=''; }
+function stopPay(){clearInterval(tmT);tmT=null;}
+const NO_CLAIM=['Success','Under Review','Approved'];
+function depStatus(d){ return (d.status==='Pending'&&Date.now()-d.ts>6*60000)?'Not Received':d.status; }
+function markDep(id,st){ mutate(u=>{const d=(u.deposits||[]).find(x=>x.id===id); if(d&&!NO_CLAIM.includes(d.status)) d.status=st;}); }
+function renderFunds(){
+  const u=me();
+  const seen=new Set((u.deposits||[]).map(d=>d.id));
+  const legacy=u.tx.filter(t=>!t.orderId||!seen.has(t.orderId)).map(t=>({id:t.orderId||'-',amt:t.amount,payable:t.amount,status:'Success',utr:t.utr,ts:t.ts,legacy:true}));
+  const list=[...(u.deposits||[]),...legacy].sort((a,b)=>b.ts-a.ts).slice(0,15);
+  $('#txList').innerHTML=list.length?list.map(d=>{
+    const st=depStatus(d), cls='b-'+st.replace(/ /g,'');
+    const claimable=!d.legacy&&!NO_CLAIM.includes(d.status);
+    const wa='https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent(`Payment proof\nOrder: ${d.id}\nAmount: ${fmt(d.payable||d.amt)}\nUTR: ${d.utr||''}\n(Screenshot attach kar raha hoon)`);
+    return `<div class="hist"><div style="flex:1;min-width:0">
+        <b>${fmt(d.payable||d.amt)}</b>
+        <small>${d.id!=='-'?'#'+esc(d.id)+' • ':''}${dstr(d.ts)}</small>
+        ${d.utr&&d.utr!=='-'?`<small>UTR: ${esc(d.utr)}</small>`:''}
+        ${d.shot?`<small><i class="fa-solid fa-image"></i> Screenshot jama</small>`:''}
+        ${claimable?`<div class="acts"><button class="btn sm ghost" onclick="openClaim('${esc(d.id)}')"><i class="fa-solid fa-upload"></i> UTR + Screenshot bhejo</button></div>`:''}
+        ${d.status==='Under Review'?`<div class="acts"><a class="btn sm ghost" href="${esc(wa)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp par bhejo</a></div>`:''}
+      </div><span class="badge ${cls}">${esc(st)}</span></div>`;
+  }).join(''):`<div class="empty"><i class="fa-solid fa-receipt"></i>Abhi koi payment nahi</div>`;
+}
+let claimId=null, claimShot='';
+function openClaim(id){
+  claimId=id; claimShot='';
+  $('#cutr').value=''; $('#cshot').value=''; $('#cprev').style.display='none';
+  const d=(me().deposits||[]).find(x=>x.id===id);
+  $('#claimInfo').textContent='Order '+id+' • '+fmt(d?(d.payable||d.amt):0)+' - jis payment ka paisa nahi aaya uska proof bhejo.';
+  $('#claim').classList.add('on');
+}
+function closeClaim(){ $('#claim').classList.remove('on'); }
+function pickShot(inp){
+  const f=inp.files[0]; if(!f) return;
+  if(!/^image\//.test(f.type)) return toast('Sirf image file chuno','error');
+  const rd=new FileReader();
+  rd.onload=()=>{ const im=new Image();
+    im.onload=()=>{ const sc=Math.min(1,900/Math.max(im.width,im.height));
+      const c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      claimShot=c.toDataURL('image/jpeg',0.6);
+      const pv=$('#cprev'); pv.src=claimShot; pv.style.display='block'; };
+    im.onerror=()=>toast('Image padh nahi payi','error');
+    im.src=rd.result; };
+  rd.readAsDataURL(f);
+}
+function submitClaim(){
+  const utr=$('#cutr').value.trim();
+  if(!/^\d{12}$/.test(utr)) return toast('12 digit ka sahi UTR daalo','error');
+  if(!claimShot) return toast('Payment ka screenshot chuno','error');
+  if(db().some(u=>u.tx.some(t=>t.utr===utr)||(u.deposits||[]).some(d=>d.utr===utr&&d.id!==claimId))) return toast('Ye UTR pehle use ho chuka hai','error');
+  mutate(u=>{const d=(u.deposits||[]).find(x=>x.id===claimId); if(d&&!NO_CLAIM.includes(d.status)){d.utr=utr;d.shot=claimShot;d.status='Under Review';d.claimTs=Date.now();}});
+  const saved=(me().deposits||[]).find(x=>x.id===claimId);
+  if(!saved||!saved.shot||saved.status!=='Under Review') return toast('Save nahi hua (storage full ho sakta hai). Chhota screenshot try karo','error');
+  closeClaim(); renderFunds();
+  toast('Proof jama ho gaya. WhatsApp par bhi bhej do taaki jaldi check ho','success');
+}
+function setAmt(v){$('#famt').value=v}
+function creditDeposit(amt,orderId,utr){
+  const dup=db().some(u=>u.tx.some(t=>t.orderId===orderId||(utr&&t.utr===utr)));
+  if(dup) return false;
+  mutate((u,users)=>{
+    u.balance=r2(u.balance+amt);
+    u.tx.unshift({amount:amt,utr:utr||'-',orderId,method:'UPI',ts:Date.now()});
+    const dp=(u.deposits||[]).find(x=>x.id===orderId); if(dp){dp.status='Success'; if(utr) dp.utr=utr;}
+    if(u.referredBy){ // 15% lifetime commission
+      const ref=users.find(x=>x.code===u.referredBy);
+      if(ref){ const c=r2(amt*CFG.commission);
+        ref.refBalance=r2(ref.refBalance+c); ref.refEarned=r2(ref.refEarned+c);
+        const rr=ref.referrals.find(x=>x.email===u.email); if(rr) rr.earned=r2((rr.earned||0)+c); }
+    }
+  });
+  return true;
+}
+
+/* Pending payments are saved in localStorage, so they still get credited
+   even if the browser reloads while the user is inside the UPI app. */
+function getPend(){try{return JSON.parse(localStorage.getItem('bh_pending')||'[]')}catch(e){return[]}}
+function setPend(a){try{localStorage.setItem('bh_pending',JSON.stringify(a))}catch(e){}}
+async function fetchStatus(id){
+  try{
+    const r=await fetch(FG+'/api/checkout-status.php?order_id='+encodeURIComponent(id));
+    return await r.json();
+  }catch(e1){
+    try{ // fallback: verify endpoint with key
+      const r=await fetch(FG+'/api/verify-order.php?order_id='+encodeURIComponent(id)+'&api_key='+encodeURIComponent(CFG.famKey));
+      const j=await r.json(); if(j.data&&!j.utr) j.utr=j.data.utr; return j;
+    }catch(e2){ throw e1; }
+  }
+}
+async function checkPending(manual){
+  const email=sess(); if(!email||chkBusy) return;
+  const all=getPend().filter(p=>Date.now()-p.ts<24*3600*1000);
+  const mine=all.filter(p=>p.email===email);
+  if(!mine.length){ if(manual) toast('Koi pending payment nahi mili','info'); return; }
+  chkBusy=true; let changed=false, err='';
+  try{
+    for(const p of mine){
+      let s; try{ s=await fetchStatus(p.id); }catch(e){ err=e.message||'network'; continue; }
+      const st=String(s.status||'').toLowerCase();
+      const paid=st==='success'||(s.utr&&st!=='pending'&&st!=='expired');
+      if(paid){
+        const utr=String(s.utr||(s.data&&s.data.utr)||'');
+        const added=creditDeposit(p.amt,p.id,utr);
+        p.done=true; changed=true;
+        if(added){ toast(fmt(p.amt)+' wallet me add ho gaye','success'); if(p.id===curPayId) showPaySuccess(p.amt,utr); }
+      } else if(st==='expired'){ markDep(p.id,'Failed'); p.done=true; changed=true; toast('Payment expire ho gayi - history me proof bhej sakte ho','warn'); }
+    }
+    const left=all.filter(p=>!p.done); setPend(left);
+    if(changed){
+      if(!left.some(p=>p.email===email)){ stopPay(); const b=$('#payBox'); if(b&&!paySuccessShown) b.style.display='none'; }
+      refreshHeader(); if(curTab==='funds') renderFunds(); if(curTab==='home') renderHome();
+    } else if(manual){
+      toast(err?('Status check nahi ho paya: '+err+' (browser block kar raha ho sakta hai)'):'Abhi payment nahi mili. Thodi der baad dobara check karo','warn');
+    }
+  } finally { chkBusy=false; }
+}
+setInterval(()=>checkPending(false),4000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkPending(false); });
+
+async function startPay(){
+  const amt=parseFloat($('#famt').value);
+  if(!amt||amt<CFG.minDeposit) return toast(`Minimum deposit ₹${CFG.minDeposit} hai`,'warn');
+  if(amt>100000) return toast('Maximum ₹1,00,000 ek baar me','error');
+  if(payBusy) return; payBusy=true; $('#payBtn').disabled=true; stopPay();
+  try{
+    const r=await fetch(FG+'/api/create-order',{method:'POST',headers:{'Content-Type':'application/json','X-Api-Key':CFG.famKey},body:JSON.stringify({amount:amt.toFixed(2)})});
+    const j=await r.json();
+    if(j.status!=='success'||!j.data) throw new Error(j.message||'Order nahi bana');
+    const d=j.data, id=d.order_id, exp=Date.now()+300000;
+    curPayId=id; paySuccessShown=false;
+    const pend=getPend(); pend.push({id,amt,email:sess(),ts:Date.now()}); setPend(pend);
+    mutate(u=>{u.deposits=u.deposits||[];u.deposits.unshift({id,amt,payable:Number(d.payable_amount)||amt,status:'Pending',ts:Date.now()});});
+    const intent=String(d.upi_intent||'').startsWith('upi://pay?')?d.upi_intent:'';
+    $('#payBox').style.display='block';
+    $('#payBox').innerHTML=`
+      <div style="text-align:center;color:var(--mut);font-size:12px">Exact amount pay karo
+        <div style="font-size:30px;font-weight:700;color:var(--txt)">${fmt(d.payable_amount)}</div></div>
+      <div class="qr" style="margin-top:10px"><img src="${esc(d.qr_url)}" alt="UPI QR" style="width:100%;display:block"></div>
+      <p class="note" style="text-align:center">Time left: <b id="payTimer">05:00</b></p>
+      ${intent?`<a class="btn ghost" href="${esc(intent)}" style="margin-bottom:8px"><i class="fa-solid fa-mobile-screen"></i> UPI App me Pay Karo</a>`:''}
+      <button class="btn ok" onclick="checkPending(true)"><i class="fa-solid fa-rotate"></i> Payment kar di? Check karo</button>
+      <p class="note" style="text-align:center"><i class="fa-solid fa-spinner fa-spin"></i> Payment aate hi balance apne aap add ho jayega.</p>`;
+    tmT=setInterval(()=>{
+      const left=exp-Date.now();
+      if(left<=0){stopPay();const el=$('#payTimer'); if(el) el.textContent='00:00'; return;}
+      const el=$('#payTimer'); if(el) el.textContent=String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left/1000)%60).padStart(2,'0');
+    },1000);
+  }catch(e){
+    toast('Gateway error: '+e.message,'error');
+  }finally{ payBusy=false; $('#payBtn').disabled=false; }
+}
+
+/* =====================================================
+   REFER & EARN
+===================================================== */
+function renderRefer(){
+  const u=me(), link=location.href.split('?')[0].split('#')[0]+'?ref='+u.code;
+  $('#tab-refer').innerHTML=`
+    <div class="ref-hero"><div class="pct">15%</div>
+      <b>Lifetime Commission</b>
+      <p>Aapke referral se jude har user ke har deposit par aapko hamesha 15% milega!</p></div>
+    <div class="card">
+      <h3><i class="fa-solid fa-ticket"></i> Aapka Referral Code</h3>
+      <div class="codebox"><b>${esc(u.code)}</b><button class="btn sm ghost" onclick="copyTxt('${esc(u.code)}','Referral code copy ho gaya')"><i class="fa-regular fa-copy"></i> Copy</button></div>
+      <div class="codebox" style="border-style:solid;border-color:var(--line)"><span style="font-size:11.5px;word-break:break-all;margin-right:8px">${esc(link)}</span><button class="btn sm ghost" onclick="copyTxt('${esc(link)}','Referral link copy ho gaya')"><i class="fa-regular fa-copy"></i></button></div>
+      <button class="btn" onclick="shareRef('${esc(link)}')"><i class="fa-solid fa-share-nodes"></i> Dosto ko Share Karo</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><i style="background:var(--grad)" class="fa-solid fa-users"></i><b>${u.referrals.length}</b><span>Total Referrals</span></div>
+      <div class="stat"><i style="background:var(--grad2)" class="fa-solid fa-coins"></i><b>${fmt(u.refEarned)}</b><span>Total Earned</span></div>
+      <div class="stat" style="grid-column:span 2"><i style="background:linear-gradient(135deg,#17c46f,#22e58b)" class="fa-solid fa-piggy-bank"></i><b>${fmt(u.refBalance)}</b><span>Available Referral Balance</span></div>
+    </div>
+    <div class="card">
+      <h3><i class="fa-solid fa-money-bill-transfer"></i> Commission Withdraw</h3>
+      <div class="field"><label>UPI ID / Bank Details</label><input class="inp" id="wupi" placeholder="name@upi ya Account No + IFSC"></div>
+      <div class="field"><label>Amount (minimum ₹${CFG.minWithdraw})</label><input class="inp" id="wamt" type="number" inputmode="decimal" placeholder="₹ Amount"></div>
+      <button class="btn ok" id="wbtn" onclick="withdraw()"><i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw Request</button>
+      <p class="note" id="wnote"></p>
+    </div>
+    <div class="card"><h3><i class="fa-solid fa-circle-question"></i> Kaise Kaam Karta Hai</h3>
+      <div class="steps">
+        <div class="step"><i class="fa-solid fa-share"></i><div><b>1. Share karo</b>Apna code ya link dosto ko bhejo.</div></div>
+        <div class="step"><i class="fa-solid fa-user-plus"></i><div><b>2. Wo sign up kare</b>Signup ke time referral code daale ya link se aaye.</div></div>
+        <div class="step"><i class="fa-solid fa-indian-rupee-sign"></i><div><b>3. Lifetime 15%</b>Wo jab bhi funds add karega, aapko 15% milega.</div></div>
+      </div></div>
+    ${u.referrals.length?`<div class="sec-title"><span>Aapke Referrals</span></div><div class="card">${u.referrals.map(r=>
+      `<div class="tx"><div><b>${esc(r.name)}</b><small>${dstr(r.ts)}</small></div><span class="plus">${fmt(r.earned||0)}</span></div>`).join('')}</div>`:''}
+    ${u.withdrawals.length?`<div class="sec-title"><span>Withdraw History</span></div><div class="card">${u.withdrawals.map(w=>
+      `<div class="tx"><div><b>${esc(w.to)}</b><small>${dstr(w.ts)}</small></div><span><span class="minus">-${fmt(w.amount)}</span> <span class="badge b-Pending">${w.status}</span></span></div>`).join('')}</div>`:''}`;
+  const note=$('#wnote'), btn=$('#wbtn');
+  if(u.refBalance<CFG.minWithdraw){
+    note.className='note w';
+    note.innerHTML=`<i class="fa-solid fa-lock"></i> Withdraw ke liye kam se kam ${fmt(CFG.minWithdraw)} referral balance chahiye. Abhi: ${fmt(u.refBalance)}`;
+  } else { note.className='note'; note.textContent='Request 24 ghante me process hogi.'; }
+}
+function shareRef(link){
+  const text=`${CFG.brand} par sasta SMM panel! Mere code se join karo: `;
+  if(navigator.share) navigator.share({title:CFG.brand,text,url:link}).catch(()=>{});
+  else copyTxt(text+link,'Share text copy ho gaya');
+}
+function withdraw(){
+  const to=$('#wupi').value.trim(), amt=parseFloat($('#wamt').value), u=me();
+  if(u.refBalance<CFG.minWithdraw) return toast(`Withdraw ke liye minimum ${fmt(CFG.minWithdraw)} referral balance chahiye`,'warn');
+  if(to.length<5) return toast('UPI ID ya bank details daalo','error');
+  if(/@/.test(to) && !/^[\w.\-]{2,}@[\w]{2,}$/.test(to)) return toast('UPI ID sahi format me daalo','error');
+  if(!amt||amt<CFG.minWithdraw) return toast(`Minimum withdrawal ${fmt(CFG.minWithdraw)} hai`,'warn');
+  if(amt>u.refBalance) return toast('Itna referral balance nahi hai','error');
+  mutate(x=>{ x.refBalance=r2(x.refBalance-amt); x.withdrawals.unshift({to,amount:amt,status:'Pending',ts:Date.now()}); });
+  toast('Withdraw request submit ho gayi','success'); renderRefer();
+}
+
+/* =====================================================
+   SUPPORT
+===================================================== */
+function renderSupport(){
+  $('#waLink').href='https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent('Hi, mujhe help chahiye');
+  $('#tgLink').href='https://t.me/'+CFG.telegram;
+  const u=me();
+  $('#tickets').innerHTML=u.tickets.length?u.tickets.map(t=>
+    `<div class="ord"><div class="t"><b>${esc(t.subject)}</b><span class="badge b-Open">${t.status}</span></div>
+     <div class="lnk" style="color:var(--mut)">${esc(t.msg)}</div><div class="m"><span>#${esc(t.id)}</span><span>${dstr(t.ts)}</span></div></div>`).join('')
+    :`<div class="card empty"><i class="fa-solid fa-ticket"></i>Koi ticket nahi</div>`;
+}
+function submitTicket(){
+  const subject=$('#tsub').value, msg=$('#tmsg').value.trim();
+  if(msg.length<10) return toast('Problem thodi detail me likho (min 10 characters)','error');
+  mutate(u=>u.tickets.unshift({id:'T'+String(Date.now()).slice(-6),subject,msg,status:'Open',ts:Date.now()}));
+  $('#tmsg').value=''; toast('Ticket submit ho gaya','success'); renderSupport();
+}
+
+/* =====================================================
+   INIT
+===================================================== */
+(function init(){
+  initOrder();
+  const ref=new URLSearchParams(location.search).get('ref');
+  if(ref){ $('#suRef').value=ref.toUpperCase(); }
+  if(me()) enterApp();
+  else { $('#auth').style.display='block'; if(ref) authMode('up'); }
+  // order status auto-update
+  setInterval(()=>{ if(me()&&curTab==='home') renderHome(); },15000);
+})();
+</script>
+</body>
+</html>
